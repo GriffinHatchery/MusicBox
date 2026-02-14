@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MusicBox - Piano</title>
+    <link rel="stylesheet" href="piano.css" />
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎹 Piano Melody Generator</h1>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="keySelect">Key:</label>
+                <select id="keySelect">
+                    <optgroup label="Major">
+                        <option value="C">C Major</option>
+                        <option value="D">D Major</option>
+                        <option value="E">E Major</option>
+                        <option value="F">F Major</option>
+                        <option value="G">G Major</option>
+                        <option value="A">A Major</option>
+                        <option value="B">B Major</option>
+                    </optgroup>
+                    <optgroup label="Minor">
+                        <option value="Am">A Minor</option>
+                        <option value="Bm">B Minor</option>
+                        <option value="Cm">C Minor</option>
+                        <option value="Dm">D Minor</option>
+                        <option value="Em">E Minor</option>
+                        <option value="Fm">F Minor</option>
+                        <option value="Gm">G Minor</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="tempoSlider">Tempo:</label>
+                <div class="slider-display">
+                    <input type="range" id="tempoSlider" min="20" max="300" value="120" />
+                    <span class="tempo-display" id="tempoDisplay">120</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="sustainSlider">Sustain:</label>
+                <div class="slider-display">
+                    <input type="range" id="sustainSlider" min="0" max="1" step="0.1" value="0.6" />
+                    <span class="sustain-display" id="sustainDisplay">0.6</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="directionBiasSlider">Direction Bias:</label>
+                <div class="slider-display">
+                    <input type="range" id="directionBiasSlider" min="-5" max="5" step="1" value="0" />
+                    <span class="direction-bias-display" id="directionBiasDisplay">0</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="smoothnessSlider">Smoothness:</label>
+                <div class="slider-display">
+                    <input type="range" id="smoothnessSlider" min="0.5" max="5" step="0.5" value="2" />
+                    <span class="smoothness-display" id="smoothnessDisplay">2</span>
+                </div>
+            </div>
+
+            <button id="playBtn">Play</button>
+        </div>
+
+        <div class="status">
+            <p>Select a key and click Play to generate a melody</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as MusicBox from '../dist/bundle.js';
+
+        const piano = new MusicBox.Piano();
+        const playBtn = document.getElementById('playBtn');
+        const keySelect = document.getElementById('keySelect');
+        const tempoSlider = document.getElementById('tempoSlider');
+        const tempoDisplay = document.getElementById('tempoDisplay');
+        const sustainSlider = document.getElementById('sustainSlider');
+        const sustainDisplay = document.getElementById('sustainDisplay');
+        const directionBiasSlider = document.getElementById('directionBiasSlider');
+        const directionBiasDisplay = document.getElementById('directionBiasDisplay');
+        const smoothnessSlider = document.getElementById('smoothnessSlider');
+        const smoothnessDisplay = document.getElementById('smoothnessDisplay');
+
+        playBtn.addEventListener('click', () => {
+            if (piano.isCurrentlyPlaying()) {
+                piano.stop();
+                playBtn.textContent = 'Play';
+            } else {
+                const selectedKey = keySelect.value;
+                piano.setKey(selectedKey);
+                piano.play();
+                playBtn.textContent = 'Stop';
+            }
+        });
+
+        keySelect.addEventListener('change', () => {
+            const selectedKey = keySelect.value;
+            piano.setKey(selectedKey);
+        });
+
+        tempoSlider.addEventListener('input', (e) => {
+            const bpm = parseInt(e.target.value, 10);
+            piano.setTempo(bpm);
+            tempoDisplay.textContent = bpm;
+        });
+
+        sustainSlider.addEventListener('input', (e) => {
+            const sustain = parseFloat(e.target.value);
+            piano.setSustain(sustain);
+            sustainDisplay.textContent = sustain.toFixed(1);
+        });
+
+        directionBiasSlider.addEventListener('input', (e) => {
+            const bias = parseFloat(e.target.value);
+            piano.setDirectionBias(bias);
+            directionBiasDisplay.textContent = bias;
+        });
+
+        smoothnessSlider.addEventListener('input', (e) => {
+            const smoothness = parseFloat(e.target.value);
+            piano.setSmoothness(smoothness);
+            smoothnessDisplay.textContent = smoothness.toFixed(1);
+        });
+    </script>
+</body>
+
+</html>
