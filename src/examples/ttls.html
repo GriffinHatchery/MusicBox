@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MusicBox - Hello</title>
+    <script type="module">
+        import { TTLS } from '../dist/bundle.js';
+
+        function setup() {
+            const btn = document.getElementById('playBtn');
+            if (!btn) return;
+
+            btn.addEventListener('click', async () => {
+                TTLS.play();
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setup);
+        } else {
+            setup();
+        }
+    </script>
+</head>
+
+<body>
+    <h1>Hello, world!</h1>
+    <button id="playBtn">Play</button>
+</body>
+
+</html>

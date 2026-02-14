@@ -1,0 +1,100 @@
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.container {
+    background: white;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    text-align: center;
+}
+
+h1 {
+    color: #333;
+    margin-bottom: 30px;
+}
+
+.controls {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+label {
+    color: #555;
+    font-weight: bold;
+}
+
+select {
+    padding: 10px 15px;
+    font-size: 16px;
+    border: 2px solid #667eea;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: white;
+}
+
+input[type="range"] {
+    width: 150px;
+    cursor: pointer;
+}
+
+.tempo-display {
+    font-weight: bold;
+    color: #667eea;
+    min-width: 45px;
+}
+
+.sustain-display {
+    font-weight: bold;
+    color: #667eea;
+    min-width: 35px;
+}
+
+button {
+    padding: 12px 30px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button#playBtn {
+    background-color: #667eea;
+    color: white;
+}
+
+button#playBtn:hover {
+    background-color: #5568d3;
+}
+
+button#stopBtn {
+    background-color: #f56565;
+    color: white;
+}
+
+button#stopBtn:hover {
+    background-color: #e53e3e;
+}
+
+button#stopBtn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.status {
+    margin-top: 30px;
+    color: #666;
+    font-size: 14px;
+}

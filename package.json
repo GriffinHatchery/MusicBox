@@ -1,0 +1,22 @@
+{
+  "name": "musicbox",
+  "version": "1.0.0",
+  "description": "Generates music on the fly based on enviroment and emotional input",
+  "license": "ISC",
+  "author": "David Griffin",
+  "type": "module",
+  "main": "dist/bundle.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "clean": "rd /s /q dist",
+    "build": "node esbuild.config.mjs",
+    "serve": "npx http-server -c-1 ."
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.3",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "tone": "^15.1.22"
+  }
+}
