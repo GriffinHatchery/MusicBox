@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MusicBox - Guitar Debug</title>
+    <link rel="stylesheet" href="piano.css" />
+    <style>
+        .debug-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #667eea;
+        }
+
+        .chord-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .chord-button {
+            padding: 10px;
+            background-color: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .chord-button:hover {
+            background-color: #e8e8e8;
+            border-color: #667eea;
+        }
+
+        .chord-button.active {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .chord-button:disabled {
+            background-color: #e0e0e0;
+            color: #999;
+            border-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .chord-button:disabled:hover {
+            background-color: #e0e0e0;
+            border-color: #ccc;
+        }
+
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .pattern-button {
+            padding: 10px;
+            background-color: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .pattern-button:hover {
+            background-color: #e8e8e8;
+            border-color: #667eea;
+        }
+
+        .pattern-button.active {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .custom-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .custom-input input {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        .custom-input button {
+            padding: 8px 20px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .info-box {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-top: 10px;
+            border-radius: 3px;
+        }
+
+        .info-box p {
+            margin: 5px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎸 Guitar Debug</h1>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="tempoSlider">Tempo:</label>
+                <div class="slider-display">
+                    <input type="range" id="tempoSlider" min="20" max="300" value="120" />
+                    <span class="tempo-display" id="tempoDisplay">120</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="guitarSustainSlider">Sustain:</label>
+                <div class="slider-display">
+                    <input type="range" id="guitarSustainSlider" min="0" max="1" step="0.1" value="0.3" />
+                    <span class="guitar-sustain-display" id="guitarSustainDisplay">0.3</span>
+                </div>
+            </div>
+
+            <button id="playBtn">Play</button>
+        </div>
+
+        <div class="debug-section">
+            <h2>Select Key</h2>
+            <div class="chord-grid" id="keyGrid">
+                <!-- Will be populated by JS -->
+            </div>
+
+            <div class="info-box">
+                <p>Current Key: <strong id="currentKeyInfo">C Major</strong></p>
+            </div>
+        </div>
+
+        <div class="debug-section">
+            <h2>Select Chord</h2>
+            <div class="chord-grid" id="chordGrid">
+                <!-- Will be populated by JS -->
+            </div>
+
+            <div class="custom-input">
+                <input type="text" id="customChordInput" placeholder='e.g., [0, 4, 7] for C Major' />
+                <button onclick="applyCustomChord()">Apply Custom Chord</button>
+            </div>
+
+            <div class="info-box">
+                <p>Current Chord: <strong id="currentChordInfo">C Major: [0, 4, 7]</strong></p>
+            </div>
+        </div>
+
+        <div class="debug-section">
+            <h2>Play Mode</h2>
+            <div class="control-group">
+                <label>
+                    <input type="radio" name="playMode" value="strumming" checked onchange="switchMode('strumming')" />
+                    Strumming (Full Chord)
+                </label>
+                <label style="margin-left: 20px;">
+                    <input type="radio" name="playMode" value="fingerpicking" onchange="switchMode('fingerpicking')" />
+                    Fingerpicking (Individual Notes)
+                </label>
+            </div>
+        </div>
+
+        <div class="debug-section" id="strummingSection">
+            <h2>Strumming Patterns</h2>
+            <div class="pattern-grid" id="strummingGrid">
+                <!-- Will be populated by JS -->
+            </div>
+
+            <div class="custom-input">
+                <input type="text" id="customStrummingInput" placeholder='e.g., {0: true, 1: true, 2: true, 3: true}' />
+                <button onclick="applyCustomStrumming()">Apply Custom Strumming</button>
+            </div>
+
+            <div class="info-box">
+                <p>Current Pattern: <strong id="currentStrummingInfo">Quarter Notes</strong></p>
+            </div>
+        </div>
+
+        <div class="debug-section" id="fingerpickingSection" style="display: none;">
+            <h2>Fingerpicking Patterns</h2>
+            <p style="font-size: 12px; color: #666;">Patterns use indices into the chord (0=root, 1=second note, 2=third
+                note)</p>
+            <div class="pattern-grid" id="fingerpickingGrid">
+                <!-- Will be populated by JS -->
+            </div>
+
+            <div class="custom-input">
+                <input type="text" id="customFingerpickingInput"
+                    placeholder='e.g., {0: [0], 1: [1], 2: [2], 3: [0, 1, 2]}' />
+                <button onclick="applyCustomFingerpicking()">Apply Custom Fingerpicking</button>
+            </div>
+
+            <div class="info-box">
+                <p>Current Pattern: <strong id="currentFingerpickingInfo">Arpeggio</strong></p>
+            </div>
+        </div>
+
+        <div class="status">
+            <p>Select a chord and strumming pattern, then click Play to test</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as MusicBox from '../dist/bundle.js';
+
+        const guitar = new MusicBox.Guitar();
+        const playBtn = document.getElementById('playBtn');
+        const tempoSlider = document.getElementById('tempoSlider');
+        const tempoDisplay = document.getElementById('tempoDisplay');
+        const guitarSustainSlider = document.getElementById('guitarSustainSlider');
+        const guitarSustainDisplay = document.getElementById('guitarSustainDisplay');
+        const chordGrid = document.getElementById('chordGrid');
+        const strummingGrid = document.getElementById('strummingGrid');
+        const fingerpickingGrid = document.getElementById('fingerpickingGrid');
+
+        let currentMode = 'strumming';
+        let allChords = MusicBox.CHORD_PRESETS; // Access exported chords
+
+        console.log('MusicBox:', MusicBox);
+        console.log('allChords:', allChords);
+        console.log('allChords entries:', Object.entries(allChords));
+
+        // Initialize key buttons
+        function initKeyGrid() {
+            const keyGrid = document.getElementById('keyGrid');
+            const keys = [
+                'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B',
+                'Cm', 'C#m', 'Dm', 'D#m', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'A#m', 'Bm'
+            ];
+
+            for (const key of keys) {
+                const button = document.createElement('button');
+                button.className = 'chord-button';
+                button.textContent = key;
+                button.id = `key-${key}`;
+                button.onclick = () => selectKey(key);
+
+                if (key === 'C') {
+                    button.classList.add('active');
+                }
+
+                keyGrid.appendChild(button);
+            }
+        }
+
+        // Initialize chord buttons from CHORD_PRESETS
+        function initChordGrid() {
+            console.log('initChordGrid called, allChords:', allChords);
+            console.log('allChords entries count:', Object.entries(allChords).length);
+
+            for (const [name, chord] of Object.entries(allChords)) {
+                console.log(`Creating button for chord: ${name}`, chord);
+                const button = document.createElement('button');
+                button.className = 'chord-button';
+                button.textContent = name;
+                button.onclick = () => selectChord(chord);
+
+                if (name === 'C Major') {
+                    button.classList.add('active');
+                }
+
+                chordGrid.appendChild(button);
+            }
+            console.log('initChordGrid complete, chordGrid has', chordGrid.children.length, 'buttons');
+        }
+
+        // Initialize strumming pattern buttons
+        function initStrummingGrid() {
+            const strummingPresets = {
+                'Quarter Notes': { 0: true, 1: true, 2: true, 3: true },
+                'Syncopated': { 0: true, 0.5: true, 2: true, 2.5: true },
+                'Slow Syncopated': { 0: true, 1.5: true, 2: true, 3.5: true },
+            };
+
+            for (const [name, pattern] of Object.entries(strummingPresets)) {
+                const button = document.createElement('button');
+                button.className = 'pattern-button';
+                button.textContent = name;
+                button.onclick = () => selectStrummingPattern(name, pattern);
+
+                if (name === 'Quarter Notes') {
+                    button.classList.add('active');
+                }
+
+                strummingGrid.appendChild(button);
+            }
+        }
+
+        // Initialize fingerpicking pattern buttons
+        function initFingerpickingGrid() {
+            const fingerpickingPresets = {
+                'Arpeggio': { 0: [0], 1: [1], 2: [2], 3: [0, 1, 2] },
+                'Travis': { 0: [0], 0.5: [2], 1: [1], 1.5: [2], 2: [1], 2.5: [2], 3: [0] },
+                'Fingerstyle 1': { 0: [0, 2], 1: [1], 2: [0], 3: [1, 2] },
+                'Fingerstyle 2': { 0: [0], 1: [1, 2], 2: [0, 1], 3: [2] },
+                'Fast Arpeggio': { 0: [0], 0.25: [1], 0.5: [2], 0.75: [0], 1: [1], 1.25: [2], 1.5: [0], 1.75: [1], 2: [2], 2.25: [0], 2.5: [1], 2.75: [2], 3: [0, 1, 2] },
+                'Broken': { 0: [0], 1.5: [1], 2: [2], 3.5: [0] },
+            };
+
+            for (const [name, pattern] of Object.entries(fingerpickingPresets)) {
+                const button = document.createElement('button');
+                button.className = 'pattern-button';
+                button.textContent = name;
+                button.onclick = () => selectFingerpickingPattern(name, pattern);
+
+                if (name === 'Arpeggio') {
+                    button.classList.add('active');
+                }
+
+                fingerpickingGrid.appendChild(button);
+            }
+        }
+
+        function selectKey(key) {
+            console.log(`Setting key to: ${key}`);
+            guitar.setKey(key);
+
+            // Update UI
+            document.querySelectorAll('#keyGrid .chord-button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`key-${key}`).classList.add('active');
+            document.getElementById('currentKeyInfo').textContent = key;
+
+            // Update chord validity
+            console.log(`Key set. Now updating chord validity...`);
+            updateChordValidity();
+        }
+
+        function updateChordValidity() {
+            const validChords = guitar.getValidChords();
+            console.log('Valid chords for current key:', validChords);
+            console.log('Valid chord names:', validChords.map(c => c.name));
+
+            const validChordNames = new Set(validChords.map(c => c.name));
+
+            document.querySelectorAll('#chordGrid .chord-button').forEach(btn => {
+                const chordName = btn.textContent;
+                console.log(`Checking button "${chordName}": ${validChordNames.has(chordName) ? 'valid' : 'invalid'}`);
+
+                if (validChordNames.has(chordName)) {
+                    btn.disabled = false;
+                    btn.title = `Valid in this key`;
+                } else {
+                    btn.disabled = true;
+                    btn.title = `Not in this key`;
+                }
+            });
+
+            console.log('Chord validity update complete');
+        }
+
+        function selectChord(chord) {
+            // Don't allow selecting invalid chords
+            if (event.target.disabled) {
+                return;
+            }
+
+            guitar.setChordByName(chord.name);
+
+            // Update UI
+            document.querySelectorAll('#chordGrid .chord-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('currentChordInfo').textContent = `${chord.name}: [${chord.offsets.join(', ')}]`;
+        }
+
+        function selectStrummingPattern(name, pattern) {
+            guitar.setStrummingPattern(name);
+
+            // Update UI
+            document.querySelectorAll('#strummingGrid .pattern-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('currentStrummingInfo').textContent = name;
+        }
+
+        function selectFingerpickingPattern(name, pattern) {
+            guitar.setFingerpickingPattern(name);
+
+            // Update UI
+            document.querySelectorAll('#fingerpickingGrid .pattern-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('currentFingerpickingInfo').textContent = name;
+        }
+
+        window.switchMode = function (mode) {
+            currentMode = mode;
+            if (mode === 'strumming') {
+                document.getElementById('strummingSection').style.display = 'block';
+                document.getElementById('fingerpickingSection').style.display = 'none';
+                guitar.setStrummingPattern('Quarter Notes');
+            } else {
+                document.getElementById('strummingSection').style.display = 'none';
+                document.getElementById('fingerpickingSection').style.display = 'block';
+                guitar.setFingerpickingPattern('Arpeggio');
+            }
+        };
+
+        window.applyCustomChord = function () {
+            const input = document.getElementById('customChordInput').value;
+            try {
+                const intervals = JSON.parse(input);
+                if (Array.isArray(intervals) && intervals.every(n => typeof n === 'number')) {
+                    guitar.setChord(intervals);
+                    document.querySelectorAll('.chord-button').forEach(btn => btn.classList.remove('active'));
+                    document.getElementById('currentChordInfo').textContent = `Custom: [${intervals.join(', ')}]`;
+                } else {
+                    alert('Please enter an array of numbers, e.g., [0, 4, 7]');
+                }
+            } catch (e) {
+                alert('Invalid format. Use [0, 4, 7]');
+            }
+        };
+
+        window.applyCustomStrumming = function () {
+            const input = document.getElementById('customStrummingInput').value;
+            try {
+                const pattern = JSON.parse(input);
+                // Validate pattern format
+                const validPattern = Object.entries(pattern).every(([key, val]) =>
+                    !isNaN(parseFloat(key)) && val === true
+                );
+                if (validPattern) {
+                    guitar.setCustomPattern(pattern, false);
+                    document.querySelectorAll('#strummingGrid .pattern-button').forEach(btn => btn.classList.remove('active'));
+                    document.getElementById('currentStrummingInfo').textContent = 'Custom Strumming';
+                } else {
+                    alert('Invalid format. Use {0: true, 1: true, 2: true, 3: true}');
+                }
+            } catch (e) {
+                alert('Invalid format. Use {0: true, 1: true, 2: true, 3: true}');
+            }
+        };
+
+        window.applyCustomFingerpicking = function () {
+            const input = document.getElementById('customFingerpickingInput').value;
+            try {
+                const pattern = JSON.parse(input);
+                // Validate pattern format
+                const validPattern = Object.entries(pattern).every(([key, val]) =>
+                    !isNaN(parseFloat(key)) && Array.isArray(val) && val.every(n => typeof n === 'number')
+                );
+                if (validPattern) {
+                    guitar.setCustomPattern(pattern, true);
+                    document.querySelectorAll('#fingerpickingGrid .pattern-button').forEach(btn => btn.classList.remove('active'));
+                    document.getElementById('currentFingerpickingInfo').textContent = 'Custom Fingerpicking';
+                } else {
+                    alert('Invalid format. Use {0: [0], 1: [1], 2: [2], 3: [0, 1, 2]}');
+                }
+            } catch (e) {
+                alert('Invalid format. Use {0: [0], 1: [1], 2: [2], 3: [0, 1, 2]}');
+            }
+        };
+
+        playBtn.addEventListener('click', () => {
+            if (guitar.isCurrentlyPlaying()) {
+                guitar.stop();
+                playBtn.textContent = 'Play';
+            } else {
+                guitar.play();
+                playBtn.textContent = 'Stop';
+            }
+        });
+
+        tempoSlider.addEventListener('input', (e) => {
+            const bpm = parseInt(e.target.value, 10);
+            guitar.setTempo(bpm);
+            tempoDisplay.textContent = bpm;
+        });
+
+        guitarSustainSlider.addEventListener('input', (e) => {
+            const sustain = parseFloat(e.target.value);
+            guitar.setSustain(sustain);
+            guitarSustainDisplay.textContent = sustain.toFixed(1);
+        });
+
+        // Initialize
+        initKeyGrid();
+        initChordGrid();
+        initStrummingGrid();
+        initFingerpickingGrid();
+        guitar.setKey('C');
+        updateChordValidity();
+        guitar.setStrummingPattern('Quarter Notes');
+    </script>
+</body>
+
+</html>

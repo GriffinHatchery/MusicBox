@@ -1,56 +1,20 @@
 import * as Tone from 'tone';
+import { CHROMATIC, MAJOR_SCALE_INTERVALS, MINOR_SCALE_INTERVALS, KEYS, PIANO_MIN, PIANO_MAX, midiToNote } from '../utils/MusicUtils';
+import { Key } from '../utils/Key';
+import type { IMelodyGenerator } from './IMelodyGenerator';
 
-// Chromatic scale for MIDI conversion
-const CHROMATIC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-
-// Major scale intervals (semitones from root)
-const MAJOR_SCALE_INTERVALS = [0, 2, 4, 5, 7, 9, 11];
-
-// Natural minor scale intervals (semitones from root)
-const MINOR_SCALE_INTERVALS = [0, 2, 3, 5, 7, 8, 10];
-
-// Root MIDI note numbers for each key in octave 4
-// Major keys: C, D, E, F, G, A, B
-// Minor keys: Cm, Dm, Em, Fm, Gm, Am, Bm
-const KEY_ROOTS: Record<string, { midi: number; scale: number[] }> = {
-    // Major keys
-    C: { midi: 60, scale: MAJOR_SCALE_INTERVALS },     // C4
-    D: { midi: 62, scale: MAJOR_SCALE_INTERVALS },
-    E: { midi: 64, scale: MAJOR_SCALE_INTERVALS },
-    F: { midi: 65, scale: MAJOR_SCALE_INTERVALS },
-    G: { midi: 67, scale: MAJOR_SCALE_INTERVALS },
-    A: { midi: 69, scale: MAJOR_SCALE_INTERVALS },
-    B: { midi: 71, scale: MAJOR_SCALE_INTERVALS },
-    // Minor keys
-    Cm: { midi: 60, scale: MINOR_SCALE_INTERVALS },    // C minor
-    Dm: { midi: 62, scale: MINOR_SCALE_INTERVALS },    // D minor
-    Em: { midi: 64, scale: MINOR_SCALE_INTERVALS },    // E minor
-    Fm: { midi: 65, scale: MINOR_SCALE_INTERVALS },    // F minor
-    Gm: { midi: 67, scale: MINOR_SCALE_INTERVALS },    // G minor
-    Am: { midi: 69, scale: MINOR_SCALE_INTERVALS },    // A minor
-    Bm: { midi: 71, scale: MINOR_SCALE_INTERVALS },    // B minor
-};
-
-// Piano range: A0 (MIDI 21) to C8 (MIDI 108)
-const PIANO_MIN = 21;
-const PIANO_MAX = 108;
-
-function midiToNote(midi: number): string {
-    const octave = Math.floor(midi / 12) - 1;
-    const noteInOctave = midi % 12;
-    const noteName = CHROMATIC[noteInOctave] ?? 'C';
-    return noteName + octave;
-}
-
-export class Piano {
+export class Piano implements IMelodyGenerator {
     private synth: Tone.Synth;
-    private currentKey = 'C';
+    private reverb: Tone.Reverb;
+    private filter: Tone.Filter;
+    private currentKey: Key;
     private loop: Tone.Loop | null = null;
     private lastIndex: number | null = null;
     private tempo = 120; // BPM
     private isPlaying = false;
     private directionBias = 0; // -5 to 5, controls tendency for notes to move up (positive) or down (negative)
     private smoothness = 2; // 0.5 to 5, controls how tight/smooth the melody is (higher = smoother)
+    private brightness = 0.5; // 0 = dull, 1 = bright
 
     // 16-note rolling buffer (4 measures * 4 notes per measure in 4/4 time)
     private noteBuffer: number[] = [];
@@ -58,22 +22,59 @@ export class Piano {
 
     private measureAware = true; // If true, the note selection will consider the position within the measure for more musical phrasing
     constructor() {
+        // Create filter for brightness control
+        this.filter = new Tone.Filter({
+            frequency: 8000,
+            type: 'lowpass'
+        });
+
+        // Create reverb effect for spatial sound
+        this.reverb = new Tone.Reverb({
+            decay: 2.5,
+            wet: 0.2
+        });
+
         this.synth = new Tone.Synth({
             oscillator: { type: 'triangle' },
             envelope: { attack: 0.005, decay: 0.1, sustain: 0.6, release: 1.0 },
-        }).toDestination();
+        });
+
+        // Connect synth through filter, then reverb to destination
+        this.synth.connect(this.filter);
+        this.filter.connect(this.reverb);
+        this.reverb.toDestination();
+
         // Set default tempo
         Tone.getTransport().bpm.value = this.tempo;
         // Initialize buffer with 16 slots
         this.noteBuffer = Array(16).fill(0);
+        // Set default key
+        this.currentKey = KEYS['C']!;
+    }
+
+    /**
+     * Redirect synth output to a different destination (e.g., for volume control)
+     */
+    setSynthDestination(destination: Tone.ToneAudioNode): void {
+        this.reverb.disconnect();
+        this.reverb.connect(destination);
     }
 
     setKey(key: string): void {
-        if (!KEY_ROOTS[key]) {
+        const keyObj = KEYS[key];
+        if (!keyObj) {
             console.warn(`Invalid key: ${key}`);
             return;
         }
-        this.currentKey = key;
+        this.currentKey = keyObj;
+    }
+
+    getCurrentKeyName(): string {
+        return this.currentKey.name;
+    }
+
+    getCurrentKey(): Key {
+        return this.currentKey;
     }
 
     setTempo(bpm: number): void {
@@ -117,6 +118,32 @@ export class Piano {
         return this.smoothness;
     }
 
+    setBrightness(level: number): void {
+        if (level < 0 || level > 1) {
+            console.warn(`Invalid brightness: ${level}. Valid range is 0–1.`);
+            return;
+        }
+        this.brightness = level;
+        // Map 0-1 to frequency range (500 Hz dull to 8500 Hz bright)
+        this.filter.frequency.value = 500 + (level * 8000);
+    }
+
+    getBrightness(): number {
+        return this.brightness;
+    }
+
+    /**
+     * Get the melody indices for the current measure (for harmony instruments)
+     */
+    getCurrentMeasureMelody(): number[] {
+        const melody = [];
+        for (let i = 0; i < 4; i++) {
+            const noteIndex = (this.currentNoteIndex + i) % 16;
+            melody.push(this.noteBuffer[noteIndex] ?? 0);
+        }
+        return melody;
+    }
+
     isCurrentlyPlaying(): boolean {
         return this.isPlaying;
     }
@@ -146,7 +173,6 @@ export class Piano {
         }
 
         this.isPlaying = false;
-        Tone.getTransport().stop();
         this.synth.triggerRelease();
     }
 
@@ -165,7 +191,11 @@ export class Piano {
         }, '1n');
 
         this.loop.start(0);
-        Tone.getTransport().start();
+
+        // Only start transport if it's not already running
+        if (Tone.getTransport().state === 'stopped') {
+            Tone.getTransport().start();
+        }
     }
     private generateNextBatch(startIndex: number): void {
         // Generate 4 notes for the batch starting at startIndex
@@ -176,8 +206,7 @@ export class Piano {
         }
     }
     private playMeasure(time: number): void {
-        const keyData = KEY_ROOTS[this.currentKey];
-        const rootMidi = keyData?.midi ?? 60;
+        const rootMidi = this.currentKey.midi;
 
         // Calculate quarter note duration based on current tempo
         const quarterNoteDuration = 60 / this.tempo;
@@ -239,9 +268,8 @@ export class Piano {
             }
         }
 
-        const keyData = KEY_ROOTS[this.currentKey];
-        const scaleIntervals = keyData?.scale ?? MAJOR_SCALE_INTERVALS;
-        const rootMidi = keyData?.midi ?? 60;
+        const scaleIntervals = this.currentKey.scale;
+        const rootMidi = this.currentKey.midi;
 
         // Generate all valid scale degrees within ±3 octaves (21 semitones = ~2.75 octaves)
         const validIndices: number[] = [];

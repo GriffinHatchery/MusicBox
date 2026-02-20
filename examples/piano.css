@@ -64,6 +64,13 @@ input[type="range"] {
     cursor: pointer;
 }
 
+input[type="checkbox"] {
+    margin-right: 10px;
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+}
+
 .tempo-display {
     font-weight: bold;
     color: #667eea;

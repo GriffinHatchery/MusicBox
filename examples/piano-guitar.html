@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MusicBox - Piano & Guitar</title>
+    <link rel="stylesheet" href="piano.css" />
+    <style>
+        .sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .section {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            background: #f9f9f9;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+            color: #333;
+            border-bottom: 2px solid #666;
+            padding-bottom: 0.5rem;
+        }
+
+        .section .control-group {
+            margin-bottom: 1rem;
+        }
+
+        .shared-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .shared-actions button {
+            flex: 1;
+        }
+
+        @media (max-width: 1200px) {
+            .sections {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎹🎸 Piano & Guitar Melody Generator</h1>
+
+        <div class="controls">
+            <!-- SHARED CONTROLS (both instruments) -->
+            <div class="section">
+                <h2>⚙️ Shared</h2>
+
+                <div class="control-group">
+                    <label for="keySelect">Key:</label>
+                    <select id="keySelect">
+                        <optgroup label="Major">
+                            <option value="C">C Major</option>
+                            <option value="C#">C# Major</option>
+                            <option value="D">D Major</option>
+                            <option value="D#">D# Major</option>
+                            <option value="E">E Major</option>
+                            <option value="F">F Major</option>
+                            <option value="F#">F# Major</option>
+                            <option value="G">G Major</option>
+                            <option value="G#">G# Major</option>
+                            <option value="A">A Major</option>
+                            <option value="A#">A# Major</option>
+                            <option value="B">B Major</option>
+                        </optgroup>
+                        <optgroup label="Minor">
+                            <option value="Cm">C Minor</option>
+                            <option value="C#m">C# Minor</option>
+                            <option value="Dm">D Minor</option>
+                            <option value="D#m">D# Minor</option>
+                            <option value="Em">E Minor</option>
+                            <option value="Fm">F Minor</option>
+                            <option value="F#m">F# Minor</option>
+                            <option value="Gm">G Minor</option>
+                            <option value="G#m">G# Minor</option>
+                            <option value="Am">A Minor</option>
+                            <option value="A#m">A# Minor</option>
+                            <option value="Bm">B Minor</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="tempoSlider">Tempo:</label>
+                    <div class="slider-display">
+                        <input type="range" id="tempoSlider" min="20" max="300" value="120" />
+                        <span class="tempo-display" id="tempoDisplay">120</span> BPM
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="pianoCheckbox" checked />
+                        Enable Piano
+                    </label>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="guitarCheckbox" checked />
+                        Enable Guitar
+                    </label>
+                </div>
+
+                <div class="shared-actions">
+                    <button id="playBtn">Play</button>
+                </div>
+            </div>
+
+            <!-- PIANO CONTROLS -->
+            <div class="section">
+                <h2>🎹 Piano</h2>
+
+                <div class="control-group">
+                    <label for="sustainSlider">Sustain:</label>
+                    <div class="slider-display">
+                        <input type="range" id="sustainSlider" min="0" max="1" step="0.1" value="0.6" />
+                        <span class="sustain-display" id="sustainDisplay">0.6</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="directionBiasSlider">Direction Bias:</label>
+                    <div class="slider-display">
+                        <input type="range" id="directionBiasSlider" min="-5" max="5" step="1" value="0" />
+                        <span class="direction-bias-display" id="directionBiasDisplay">0</span>
+                    </div>
+                    <small style="display: block; margin-top: 0.5rem; color: #666;">Negative = move down, Positive =
+                        move up</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="smoothnessSlider">Smoothness:</label>
+                    <div class="slider-display">
+                        <input type="range" id="smoothnessSlider" min="0.5" max="5" step="0.5" value="2" />
+                        <span class="smoothness-display" id="smoothnessDisplay">2</span>
+                    </div>
+                    <small style="display: block; margin-top: 0.5rem; color: #666;">Higher = smoother melody</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="brightnessSlider">Brightness:</label>
+                    <div class="slider-display">
+                        <input type="range" id="brightnessSlider" min="0" max="1" step="0.1" value="0.5" />
+                        <span class="brightness-display" id="brightnessDisplay">0.5</span>
+                    </div>
+                    <small style="display: block; margin-top: 0.5rem; color: #666;">Lower = dull, Higher =
+                        bright</small>
+                </div>
+            </div>
+
+            <!-- GUITAR CONTROLS -->
+            <div class="section">
+                <h2>🎸 Guitar</h2>
+
+                <div class="control-group">
+                    <label for="guitarSustainSlider">Sustain:</label>
+                    <div class="slider-display">
+                        <input type="range" id="guitarSustainSlider" min="0" max="1" step="0.1" value="0.3" />
+                        <span class="guitar-sustain-display" id="guitarSustainDisplay">0.3</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="chordSelect">Chord:</label>
+                    <select id="chordSelect">
+                        <option value="">-- Loading --</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="patternTypeSelect">Pattern Type:</label>
+                    <select id="patternTypeSelect">
+                        <option value="strumming">Strumming</option>
+                        <option value="fingerpicking">Fingerpicking</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="patternSelect">Pattern:</label>
+                    <select id="patternSelect">
+                        <option value="">-- Loading --</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- VOLUME CONTROLS -->
+            <div class="section">
+                <h2>🔊 Volume</h2>
+
+                <div class="control-group">
+                    <label for="pianoVolumeSlider">Piano Volume:</label>
+                    <div class="slider-display">
+                        <input type="range" id="pianoVolumeSlider" min="-12" max="12" step="1" value="0" />
+                        <span class="piano-volume-display" id="pianoVolumeDisplay">0</span> dB
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="guitarVolumeSlider">Guitar Volume:</label>
+                    <div class="slider-display">
+                        <input type="range" id="guitarVolumeSlider" min="-12" max="12" step="1" value="0" />
+                        <span class="guitar-volume-display" id="guitarVolumeDisplay">0</span> dB
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status">
+            <p>Select a key and click Play to generate music</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as MusicBox from '../dist/bundle.js';
+
+        const conductor = new MusicBox.Conductor();
+        const piano = conductor.getPiano();
+        const guitar = conductor.getGuitar();
+
+        const playBtn = document.getElementById('playBtn');
+        const keySelect = document.getElementById('keySelect');
+        const tempoSlider = document.getElementById('tempoSlider');
+        const tempoDisplay = document.getElementById('tempoDisplay');
+        const sustainSlider = document.getElementById('sustainSlider');
+        const sustainDisplay = document.getElementById('sustainDisplay');
+        const directionBiasSlider = document.getElementById('directionBiasSlider');
+        const directionBiasDisplay = document.getElementById('directionBiasDisplay');
+        const smoothnessSlider = document.getElementById('smoothnessSlider');
+        const smoothnessDisplay = document.getElementById('smoothnessDisplay');
+        const pianoCheckbox = document.getElementById('pianoCheckbox');
+        const guitarCheckbox = document.getElementById('guitarCheckbox');
+        const chordSelect = document.getElementById('chordSelect');
+        const patternTypeSelect = document.getElementById('patternTypeSelect');
+        const patternSelect = document.getElementById('patternSelect');
+        const guitarSustainSlider = document.getElementById('guitarSustainSlider');
+        const guitarSustainDisplay = document.getElementById('guitarSustainDisplay');
+        const pianoVolumeSlider = document.getElementById('pianoVolumeSlider');
+        const pianoVolumeDisplay = document.getElementById('pianoVolumeDisplay');
+        const guitarVolumeSlider = document.getElementById('guitarVolumeSlider');
+        const guitarVolumeDisplay = document.getElementById('guitarVolumeDisplay');
+        const brightnessSlider = document.getElementById('brightnessSlider');
+        const brightnessDisplay = document.getElementById('brightnessDisplay');
+
+        // Strumming patterns
+        const strummingPatterns = [
+            'Whole Note',
+            'Quarter Notes',
+            'Syncopated',
+            'Slow Syncopated',
+        ];
+
+        // Fingerpicking patterns
+        const fingerpickingPatterns = [
+            'Arpeggio',
+            'Travis',
+            'Fingerstyle 1',
+            'Fingerstyle 2',
+            'Fast Arpeggio',
+            'Broken',
+        ];
+
+        let isPlaying = false;
+
+        function updateInstruments() {
+            const selectedKey = keySelect.value;
+            conductor.setKey(selectedKey);
+            updateChordSelect();
+        }
+
+        function updateChordSelect() {
+            const validChords = guitar.getValidChords();
+
+            chordSelect.innerHTML = '';
+
+            if (validChords.length === 0) {
+                const option = document.createElement('option');
+                option.textContent = '-- No chords available --';
+                option.disabled = true;
+                chordSelect.appendChild(option);
+                return;
+            }
+
+            validChords.forEach(chord => {
+                const option = document.createElement('option');
+                option.value = chord.name;
+                option.textContent = chord.name;
+                chordSelect.appendChild(option);
+            });
+
+            // Select first valid chord
+            if (chordSelect.children.length > 0) {
+                chordSelect.value = validChords[0].name;
+                guitar.setChordByName(validChords[0].name);
+            }
+        }
+
+        function updatePatternSelect() {
+            const isFingerpicking = patternTypeSelect.value === 'fingerpicking';
+            const patterns = isFingerpicking ? fingerpickingPatterns : strummingPatterns;
+
+            patternSelect.innerHTML = '';
+            patterns.forEach(pattern => {
+                const option = document.createElement('option');
+                option.value = pattern;
+                option.textContent = pattern;
+                patternSelect.appendChild(option);
+            });
+
+            // Apply first pattern
+            applyPattern();
+        }
+
+        function applyPattern() {
+            const isFingerpicking = patternTypeSelect.value === 'fingerpicking';
+            const patternName = patternSelect.value;
+
+            if (isFingerpicking) {
+                guitar.setFingerpickingPattern(patternName);
+            } else {
+                guitar.setStrummingPattern(patternName);
+            }
+        }
+
+        playBtn.addEventListener('click', () => {
+            if (conductor.isCurrentlyPlaying()) {
+                conductor.stop();
+                playBtn.textContent = 'Play';
+            } else {
+                conductor.play();
+                playBtn.textContent = 'Stop';
+            }
+        });
+
+        pianoCheckbox.addEventListener('change', () => {
+            conductor.setPianoEnabled(pianoCheckbox.checked);
+        });
+
+        guitarCheckbox.addEventListener('change', () => {
+            conductor.setGuitarEnabled(guitarCheckbox.checked);
+        });
+
+        keySelect.addEventListener('change', updateInstruments);
+
+        tempoSlider.addEventListener('input', (e) => {
+            const bpm = parseInt(e.target.value, 10);
+            conductor.setTempo(bpm);
+            tempoDisplay.textContent = bpm;
+        });
+
+        sustainSlider.addEventListener('input', (e) => {
+            const sustain = parseFloat(e.target.value);
+            piano.setSustain(sustain);
+            sustainDisplay.textContent = sustain.toFixed(1);
+        });
+
+        directionBiasSlider.addEventListener('input', (e) => {
+            const bias = parseFloat(e.target.value);
+            piano.setDirectionBias(bias);
+            directionBiasDisplay.textContent = bias;
+        });
+
+        smoothnessSlider.addEventListener('input', (e) => {
+            const smoothness = parseFloat(e.target.value);
+            piano.setSmoothness(smoothness);
+            smoothnessDisplay.textContent = smoothness.toFixed(1);
+        });
+
+        brightnessSlider.addEventListener('input', (e) => {
+            const brightness = parseFloat(e.target.value);
+            piano.setBrightness(brightness);
+            brightnessDisplay.textContent = brightness.toFixed(1);
+        });
+
+        chordSelect.addEventListener('change', (e) => {
+            guitar.setChordByName(e.target.value);
+        });
+
+        patternTypeSelect.addEventListener('change', updatePatternSelect);
+
+        patternSelect.addEventListener('change', applyPattern);
+
+        guitarSustainSlider.addEventListener('input', (e) => {
+            const sustain = parseFloat(e.target.value);
+            guitar.setSustain(sustain);
+            guitarSustainDisplay.textContent = sustain.toFixed(1);
+        });
+
+        pianoVolumeSlider.addEventListener('input', (e) => {
+            const volume = parseInt(e.target.value, 10);
+            conductor.setPianoVolume(volume);
+            pianoVolumeDisplay.textContent = volume;
+        });
+
+        guitarVolumeSlider.addEventListener('input', (e) => {
+            const volume = parseInt(e.target.value, 10);
+            conductor.setGuitarVolume(volume);
+            guitarVolumeDisplay.textContent = volume;
+        });
+
+        // Initialize
+        updateChordSelect();
+        updatePatternSelect();
+    </script>
+</body>
+
+</html>
